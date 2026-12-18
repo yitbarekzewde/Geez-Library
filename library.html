@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ግዕዝ ቤተ-መጻሕፍት - Geez Library</title>
+    <!-- Favicon with Ethiopian colors: ግ(green) እ(yellow) ዝ(red) -->
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <!-- PDF.js & pdf-lib CDN Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+ 
+</head>
+<body>
+
+<header>
+    <div class="logo">📚 Geez<span>Library</span></div>
+</header>
+
+<section class="hero">
+    <h1>የግዕዝ እና የአማርኛ ዲጂታል መጻሕፍት ስብስብ</h1>
+    <p>መጻሕፍትን በቀላሉ ይፈልጉ፣ ያንብቡ እና ያውርዱ</p>
+    <div class="search-container">
+        <span class="search-icon">🔍</span>
+        <input type="search" id="search-input" placeholder="የመጽሐፍ ስም ይፈልጉ..." oninput="filterBooks()" aria-label="በመጽሐፍ ስም ፍለጋ">
+    </div>
+</section>
+
+<main class="main-content">
+    <div class="categories">
+        <button class="cat-btn active" onclick="filterCategory('all', event)">ሁሉንም (All)</button>
+        <button class="cat-btn" onclick="filterCategory('liturgy', event)">ዲድስቅልያ </button>
+        <button class="cat-btn" onclick="filterCategory('language', event)">መጽሓፈ ግሥ ወሰዋስው</button>
+        <button class="cat-btn" onclick="filterCategory('literature', event)">መጽሓፈ ግጻዌ</button>
+    </div>
+
+    <!-- Catalog Display Grid -->
+    <div class="book-grid" id="book-grid"></div>
+</main>
+
+<!-- Modal Reader Overlay -->
+<div id="reader-modal" class="reader-modal">
+    <div class="reader-content">
+        <button type="button" class="close-reader" onclick="closeReader()" aria-label="መጽሐፉን ዝጋ">&times;</button>
+        
+        <h2 class="h2-book-title" id="current-book-title" >-</h2>
+
+        <!-- Controls -->
+        <div class="controls">
+            <label class="unit-picker" for="unit-select">
+                <span>ክፍል</span>
+                <select id="unit-select" onchange="jumpToUnit(this.value)">
+                    <option value="">መጽሐፉን በሙሉ</option>
+                </select>
+            </label>
+            <button class="btn-action" onclick="scrollToBottom()">⬇ ወደ ታች</button>
+            <span id="page-counter" aria-live="polite">ገጽ - / -</span>
+            <div class="search-box">
+                <input type="number" id="page-search" min="1" placeholder="ገጽ #" aria-label="የገጽ ቁጥር">
+                <button type="button" class="btn-action" onclick="jumpToPage()">🔍 ሒድ</button>
+            </div>
+            <button class="btn-download" id="btn-download" onclick="downloadActivePdf()">⬇ PDF አውርድ</button>
+        </div>
+
+        <!-- Container where pages render -->
+        <div id="pages"></div>
+
+        <div class="scroll-top">
+            <button class="btn-action" onclick="scrollToTop()">⬆ ወደ ላይ ሂድ (Top)</button>
+        </div>
+    </div>
+</div>
+
+
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+// Central Book Catalog Array
+const books = [
+    { 
+        id: 1, 
+        title: 'መጽሐፈ ዲድስቅልያ', 
+        category: 'liturgy', 
+        author: 'ቤተክርስቲያን', 
+        file: 'folder.pdf/didskilya.pdf',
+        units: [
+            { name: 'አንቀጽ 1', page: 1 },
+            { name: 'ክፍል 2', page: 50 },
+            { name: 'ክፍል 3', page: 120 }
+        ] 
+    },
+    { 
+        id: 2, 
+        title: 'መጽሐፈ ግሥ ወሰዋስው', 
+        category: 'language', 
+        author: 'ሊቀ ሊቃውንት ያሬድ ሺፈራው', 
+        file: 'folder.pdf/metsihafegisi.pdf',
+        units: [
+            { name: 'ሰዋስው 1', page: 1 },
+            { name: 'ሰዋስው 2', page: 100 }
+        ]
+    },
+    { id: 3, title: 'መጽሐፈ ግጻዌ', category: 'literature', author: 'ሊቅ ልቃውንት አባ ጥዑመ ልሳን ኪ/ማርያም', file: 'folder.pdf/metsihafegitsawe.pdf' },
+    { id: 4, title: 'ሃይማኖተ አበው ምሉዕ', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/ሃይማኖተ-አበው-ምሉዕ.pdf' },
+    { id: 5, title: 'መዝሙረ ዳዊት በምልክት', category: 'liturgy', author: 'መዝሙረ ዳዊት', file: 'folder.pdf/መዝሙረ-ዳዊት-በምልክት.pdf' },
+    { id: 6, title: 'መዝሙረ ዳዊት ብራና', category: 'liturgy', author: 'መዝሙረ ዳዊት', file: 'folder.pdf/መዝሙረ-ዳዊት-ብራና.pdf' },
+    { id: 7, title: 'መዝሙረ ዳዊት', category: 'liturgy', author: 'መዝሙረ ዳዊት', file: 'folder.pdf/መዝሙረ-ዳዊት.pdf' },
+    { id: 8, title: 'መዝገበ ታሪክ ከመስከረም ያካቲት', category: 'literature', author: 'መዝገበ ታሪክ', file: 'folder.pdf/መዝገበ-ታሪክ-ከመስከረም-የካቲት.pdf' },
+    { id: 9, title: 'መዝገበ ታሪክ ከመጋቢት ጳጉሜን', category: 'literature', author: 'መዝገበ ታሪክ', file: 'folder.pdf/መዝገበ-ታሪክ-ከመጋቢት-ጳጉሜን.pdf' },
+    { id: 10, title: 'መዳልወ አልባብ', category: 'language', author: 'ሕክምና', file: 'folder.pdf/መዳልወ-አልባብ.pdf' },
+    { id: 11, title: 'መድበለ ቅኔ', category: 'language', author: 'ሥነ ሥርዓተ', file: 'folder.pdf/መድበለ-ቅኔ.pdf' },
+    { id: 12, title: 'መጻሕፍተ መነኮሳት 1ኛ ማር ይስሐቅ', category: 'literature', author: 'ይስሐቅ', file: 'folder.pdf/መጻሕፍተ-መነኮሳት-1ኛ-ማር-ይስሐቅ.pdf' },
+    { id: 13, title: 'መጻሕፍተ ሶሎሞን ወሲራክ', category: 'literature', author: 'ሶሎሞን', file: 'folder.pdf/መጻሕፍተ-ሶሎሞን-ወሲራክ.pdf' },
+    { id: 14, title: 'መጽሐፈ ሰዓታት ገብረ ሥላሴ ብርሃኑ', category: 'liturgy', author: 'ገብረ ሥላሴ ብርሃኑ', file: 'folder.pdf/መጽሐፈ-ሰዓታት-ገብረ-ሥላሴ-ብርሃኑ.pdf' },
+    { id: 16, title: 'መጽሐፈ ግስ ወሰዋስው መርኆ መጻሕፍት', category: 'language', author: 'ሊቃውንት', file: 'folder.pdf/መጽሐፈ-ግስ-ወሰዋስው-መርኆ-መጻሕፍት.pdf' },
+    { id: 17, title: 'መጽሓፈ ቅዳሴ ከነምልክቱ', category: 'liturgy', author: 'ቤተክርስቲያን', file: 'folder.pdf/መጽሓፈ-ቅዳሴ-ከነምልክቱ.pdf' },
+    { id: 18, title: 'መፅሐፈ ታሪክ', category: 'literature', author: 'ታሪክ', file: 'folder.pdf/መፅሐፈ-ታሪክ.pdf' },
+    { id: 19, title: 'ሥርዓተ አሥርቆት', category: 'liturgy', author: 'ቤተክርስቲያን', file: 'folder.pdf/ሥርዓተ-አሥርቆት.pdf' },
+    { id: 20, title: 'ሰባቱ ምሥጢራተ ቤተ ክርስቲያን', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/ሰባቱ-ምሥጢራተ-ቤተ-ክርስቲያን.pdf' },
+    { id: 21, title: 'ሰዓታት', category: 'liturgy', author: 'ቤተክርስቲያን', file: 'folder.pdf/ሰዓታት.pdf' },
+    { id: 22, title: 'ስንክሳር 1', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/ስንክሳር-1.pdf' },
+    { id: 23, title: 'ባህረ ሐሳብ', category: 'language', author: 'ክርስቲያን', file: 'folder.pdf/ባህረ-ሐሳብ.pdf' },
+    { id: 24, title: 'ትቤ አክሱም መኑ አንተ', category: 'literature', author: 'ታሪክ', file: 'folder.pdf/ትቤ-አክሱም-መኑ-አንተ.pdf' },
+    { id: 25, title: 'ነገረ መላእክት', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/ነገረ-መላእክት.pdf' },
+    { id: 26, title: 'ነገረ ማርያም 1', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/ነገረ-ማርያም-1.pdf' },
+    { id: 27, title: 'ነገረ ማርያም 2', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/ነገረ-ማርያም-2.pdf' },
+    { id: 28, title: 'ነገረ ክርስቶስ በኦርቶዶክስ', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/ነገረ-ክርስቶስ-በኦርቶዶክስ.pdf' },
+    { id: 29, title: 'አምስቱ አእማደ ምስጢራት 1', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/አምስቱ-አእማደ-ምስጢራት-1.pdf' },
+    { id: 30, title: 'ወረብ', category: 'language', author: 'ሕክምና', file: 'folder.pdf/ወረብ.pdf' },
+    { id: 31, title: 'ወንጌል አንድምታ', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/ወንጌል-አንድምታ.pdf' },
+    { id: 32, title: 'ውዳሴ ማርያም ብራና', category: 'liturgy', author: 'ማርያም', file: 'folder.pdf/ውዳሴ-ማርያም-ብራና.pdf' },
+    { id: 33, title: 'ውዳሴ አምላክ', category: 'liturgy', author: 'ቤተክርስቲያን', file: 'folder.pdf/ውዳሴ-አምላክ.pdf' },
+    { id: 34, title: 'ዘፍጥረት አንድምታ', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/ዘፍጥረት-አንድምታ-pdf.pdf' },
+    { id: 35, title: 'ዝክረ ቃል', category: 'language', author: 'ቤተክርስቲያን', file: 'folder.pdf/ዝክረ-ቃል.pdf' },
+    { id: 36, title: 'የሥርዓት መጻሕፍት', category: 'liturgy', author: 'ቤተክርስቲያን', file: 'folder.pdf/የሥርዓት-መጻሕፍት.pdf' },
+    { id: 37, title: 'የሳጥናኤል ጎል ኢትዮጵያ 2', category: 'literature', author: 'ታሪክ', file: 'folder.pdf/የሳጥናኤል-ጎል-ኢትዮጵያ-2.pdf' },
+    { id: 38, title: 'የሳጥናኤል ጎል ኢትዮጵያ ቁ 2', category: 'literature', author: 'ታሪክ', file: 'folder.pdf/የሳጥናኤል-ጎል-ኢትዮጵያ-ቁ-2.pdf' },
+    { id: 39, title: 'የሳጥናኤል ጎል ኢትዮጵያ ቁጥር 2', category: 'literature', author: 'ታሪክ', file: 'folder.pdf/የሳጥናኤል-ጎል-ኢትዮጵያ-ቁጥር-2.pdf.pdf' },
+    { id: 40, title: 'የሳጥናኤል ጎል ኢትዮጵያ ቁጥር 3', category: 'literature', author: 'ታሪክ', file: 'folder.pdf/የሳጥናኤል-ጎል-ኢትዮጵያ-ቁጥር-3.pdf.pdf' },
+    { id: 41, title: 'የሳጥናኤል ጎል ኢትዮጵያ', category: 'literature', author: 'ታሪክ', file: 'folder.pdf/የሳጥናኤል-ጎል-ኢትዮጵያ.pdf' },
+    { id: 42, title: 'የቤተክርስቲያን ታሪክ', category: 'literature', author: 'ታሪክ', file: 'folder.pdf/የቤተክርስቲያን_ታሪክ.pdf' },
+    { id: 43, title: 'የታረመ መልክዐ ጉባኤ', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/የታረመ-መልክዐ-ጉባኤ.pdf' },
+    { id: 44, title: 'የኢትዮጵያ ታሪክ', category: 'literature', author: 'ታሪክ', file: 'folder.pdf/የኢትዮጵያ-ታሪክ.pdf' },
+    { id: 45, title: 'የዮሐንስ ወንጌል አንድምታ', category: 'literature', author: 'ብራና', file: 'folder.pdf/የዮሐንስ-ወንጌል-አንድምታ.pdf' },
+    { id: 46, title: 'ድርሳነ ዑራኤል', category: 'language', author: 'ሞራል', file: 'folder.pdf/ድርሳነ-ዑራኤል.pdf' },
+    { id: 47, title: 'ገድለ ሃዋርያት', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/ገድለ-ሃዋርያት.pdf' },
+    { id: 48, title: 'ገድለ ሊቀ ሰማዕት ቅዱስ መርቆሬዎስ', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/ገድለ-ሊቀ-ሰማዕት-ቅዱስ-መርቆሬዎስ.pdf' },
+    { id: 49, title: 'ገድለ ሐዋርያት ካልዕ', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/ገድለ-ሐዋርያት-ካልዕ.pdf' },
+    { id: 50, title: 'ገድለ ሰማዕት ቅዱስ ፊቅጦር 11', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/ገድለ-ሰማዕት-ቅዱስ-ፊቅጦር-11.pdf' },
+    { id: 51, title: 'ገድለ አቡነ አቢብ 1', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/ገድለ-አቡነ-አቢብ-1.pdf' },
+    { id: 52, title: 'ገድለ አባ ጊዮርጊስ ዘጋስጫ', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/ገድለ-አባ-ጊዮርጊስ-ዘጋስጫ.pdf' },
+    { id: 53, title: 'ገድለ ኣባ ገሪማ', category: 'literature', author: 'ቤተክርስቲያን', file: 'folder.pdf/ገድለ-ኣባ-ገሪማ.pdf' },
+    { id: 54, title: 'ጉባኤ ቁስጥንጥንያ 2', category: 'literature', author: 'ታሪክ', file: 'folder.pdf/ጉባኤ-ቁስጥንጥንያ-2.pdf' },
+    { id: 55, title: 'ግዕዝ መዝገበ ቃላት', category: 'language', author: 'ልቃውንት', file: 'folder.pdf/ግዕዝ-መዝገበ-ቃላት.pdf' },
+    { id: 56, title: 'ፍቅር እስከ መቃብር', category: 'literature', author: 'ሕዲስ አለማየሁ', file: 'folder.pdf/ፍቅር-እስከ-መቃብር.pdf' },
+    { id: 57, title: 'ፍካሬ ኢየሱስ ወትንቢተ ሣቤላ', category: 'literature', author: 'ወንጌል', file: 'folder.pdf/ፍካሬ-ኢየሱስ-ወትንቢተ-ሣቤላ.pdf' },
+    { id: 58, title: 'ፍካሬ ኢየሱስ', category: 'literature', author: 'ወንጌል', file: 'folder.pdf/ፍካሬ-ኢየሱስ.pdf' }
+];
+
+let currentActiveBook = null;
+let activeCategory = 'all';
+const readerModal = document.getElementById('reader-modal');
+const readerControls = document.querySelector('.controls');
+let lastReaderScrollTop = 0;
+const thumbnailObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        thumbnailObserver.unobserve(entry.target);
+
+        const canvas = entry.target;
+        const title = canvas.dataset.bookTitle;
+        pdfjsLib.getDocument(canvas.dataset.pdfFile).promise.then(pdf => {
+            return pdf.getPage(1);
+        }).then(page => {
+            const context = canvas.getContext('2d');
+            const viewport = page.getViewport({ scale: 0.5 });
+
+            canvas.height = viewport.height;
+            canvas.width = viewport.width;
+
+            return page.render({ canvasContext: context, viewport: viewport }).promise;
+        }).catch(error => {
+            console.error(`Failed to load thumbnail for ${title}:`, error);
+        });
+    });
+}, { rootMargin: '200px' });
+let pageObserver = null;
+let pageCounterObserver = null;
+const visiblePageRatios = new Map();
+
+function showReaderControls() {
+    readerControls.classList.remove('controls-hidden');
+    readerControls.classList.remove('controls-intro');
+    requestAnimationFrame(() => readerControls.classList.add('controls-intro'));
+}
+
+readerModal.addEventListener('scroll', () => {
+    const currentScrollTop = readerModal.scrollTop;
+    const nearTop = currentScrollTop <= 12;
+    const scrollingDown = currentScrollTop > lastReaderScrollTop + 8;
+    const scrollingUp = currentScrollTop < lastReaderScrollTop - 8;
+
+    if (nearTop || scrollingUp) showReaderControls();
+    else if (scrollingDown) readerControls.classList.add('controls-hidden');
+
+    lastReaderScrollTop = currentScrollTop;
+});
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && readerModal.style.display === 'block') {
+        closeReader();
+    }
+});
+
+document.getElementById('page-search').addEventListener('keydown', event => {
+    if (event.key === 'Enter') jumpToPage();
+});
+
+// Updated Render Catalog to generate real cover thumbnails from the first page of each PDF
+function renderCatalog(items) {
+    const grid = document.getElementById('book-grid');
+    thumbnailObserver.disconnect();
+    grid.innerHTML = '';
+
+    items.forEach(book => {
+        const card = document.createElement('div');
+        card.className = 'book-card';
+
+        card.innerHTML = `
+            <div class="book-cover">
+                <canvas class="cover-canvas"></canvas>
+            </div>
+            <div class="book-details">
+                <div>
+                    <div class="book-title">${book.title}</div>
+                    <div class="book-author">${book.author}</div>
+                </div>
+                <button class="btn-read" onclick="openReader('${book.file}', '${book.title}')">
+                    <span>አንብብ (Read)</span>
+                </button>
+            </div>
+        `;
+        grid.appendChild(card);
+        const canvas = card.querySelector('canvas');
+        canvas.dataset.pdfFile = book.file;
+        canvas.dataset.bookTitle = book.title;
+        thumbnailObserver.observe(canvas);
+    });
+}
+
+// Category and Search Filtering
+function filterCategory(cat, event) {
+    activeCategory = cat;
+    document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+    if(event) event.target.classList.add('active');
+    filterBooks();
+}
+
+function filterBooks() {
+    const query = document.getElementById('search-input').value.trim().toLocaleLowerCase();
+    const filtered = books.filter(book => {
+        const inCategory = activeCategory === 'all' || book.category === activeCategory;
+        const searchable = `${book.title} ${book.author}`.toLocaleLowerCase();
+        return inCategory && (!query || searchable.includes(query));
+    });
+    renderCatalog(filtered);
+}
+
+// Open & Load Reader Modal
+function openReader(fileUrl, title) {
+    if (pageObserver) pageObserver.disconnect();
+    if (pageCounterObserver) pageCounterObserver.disconnect();
+    visiblePageRatios.clear();
+    document.getElementById('page-counter').textContent = 'ገጽ - / -';
+    currentActiveBook = books.find(book => book.file === fileUrl) || { file: fileUrl, title: title, units: [] };
+    document.getElementById('current-book-title').textContent = title;
+    readerModal.style.display = 'block';
+    readerModal.scrollTop = 0;
+    lastReaderScrollTop = 0;
+    showReaderControls();
+    document.body.style.overflow = 'hidden';
+
+    const unitSelect = document.getElementById('unit-select');
+    unitSelect.innerHTML = '<option value="">መጽሐፉን በሙሉ</option>';
+    (currentActiveBook.units || []).forEach(unit => {
+        const option = document.createElement('option');
+        option.value = unit.page;
+        option.textContent = `${unit.name} (ገጽ ${unit.page})`;
+        unitSelect.appendChild(option);
+    });
+
+    const container = document.getElementById('pages');
+    container.innerHTML = '';
+
+    pdfjsLib.getDocument(fileUrl).promise.then(async pdf => {
+        document.getElementById('page-search').max = pdf.numPages;
+        const pageCounter = document.getElementById('page-counter');
+        pageCounter.textContent = `ገጽ 1 / ${pdf.numPages}`;
+        const firstPage = await pdf.getPage(1);
+        const placeholderViewport = firstPage.getViewport({ scale: 1.2 });
+        pageCounterObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                const pageNum = Number(entry.target.dataset.pageNumber);
+                if (entry.isIntersecting) visiblePageRatios.set(pageNum, entry.intersectionRatio);
+                else visiblePageRatios.delete(pageNum);
+            });
+
+            if (visiblePageRatios.size) {
+                const currentPage = Array.from(visiblePageRatios.entries())
+                    .sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+                pageCounter.textContent = `ገጽ ${currentPage} / ${pdf.numPages}`;
+            }
+        }, { root: readerModal, threshold: [0, 0.25, 0.5, 0.75, 1] });
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                const pageDiv = entry.target;
+                observer.unobserve(pageDiv);
+                if (!readerModal.contains(pageDiv) || readerModal.style.display !== 'block') return;
+                const pageNum = Number(pageDiv.dataset.pageNumber);
+                const pagePromise = pageNum === 1 ? Promise.resolve(firstPage) : pdf.getPage(pageNum);
+
+                pagePromise.then(page => {
+                    const viewport = page.getViewport({ scale: 1.2 });
+                    const canvas = pageDiv.querySelector('canvas');
+                    const context = canvas.getContext('2d');
+
+                    pageDiv.style.width = `${viewport.width}px`;
+                    pageDiv.style.height = `${viewport.height}px`;
+                    pageDiv.style.background = 'transparent';
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+                    canvas.style.visibility = 'visible';
+
+                    return page.render({ canvasContext: context, viewport: viewport }).promise;
+                }).catch(error => {
+                    console.error(`Failed to render page ${pageNum}:`, error);
+                    pageDiv.textContent = `Failed to load page ${pageNum}.`;
+                });
+            });
+        }, { root: readerModal, rootMargin: '1000px 0px' });
+        pageObserver = observer;
+
+        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            const pageDiv = document.createElement('div');
+            pageDiv.className = 'page';
+            pageDiv.id = `page-${pageNum}`;
+            pageDiv.dataset.pageNumber = pageNum;
+            pageDiv.style.width = `${placeholderViewport.width}px`;
+            pageDiv.style.height = `${placeholderViewport.height}px`;
+            pageDiv.style.background = '#f1f5f9';
+
+            const canvas = document.createElement('canvas');
+            canvas.style.visibility = 'hidden';
+            pageDiv.appendChild(canvas);
+            container.appendChild(pageDiv);
+            pageObserver.observe(pageDiv);
+            pageCounterObserver.observe(pageDiv);
+        }
+    }).catch(error => {
+        console.error('Failed to open PDF:', error);
+        container.innerHTML = '<p role="alert">ይቅርታ፤ መጽሐፉ ሊከፈት አልተቻለም።</p>';
+    });
+}
+
+function closeReader() {
+    if (pageObserver) {
+        pageObserver.disconnect();
+        pageObserver = null;
+    }
+    if (pageCounterObserver) {
+        pageCounterObserver.disconnect();
+        pageCounterObserver = null;
+    }
+    visiblePageRatios.clear();
+    readerModal.style.display = 'none';
+    showReaderControls();
+    document.body.style.overflow = 'auto';
+}
+
+// Navigation Helper Functions
+function scrollToTop() {
+    document.getElementById('reader-modal').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function scrollToBottom() {
+    const modal = document.getElementById('reader-modal');
+    modal.scrollTo({ top: modal.scrollHeight, behavior: 'smooth' });
+}
+
+function jumpToPage() {
+    const num = document.getElementById('page-search').value;
+    jumpToSpecificPage(num);
+}
+
+function jumpToSpecificPage(pageNum) {
+    const parsedPage = Number.parseInt(pageNum, 10);
+    const target = Number.isInteger(parsedPage)
+        ? document.getElementById(`page-${parsedPage}`)
+        : null;
+    if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+    } else {
+        alert('የገጽ ቁጥሩ ከመጽሐፉ ገጾች ጋር አይዛመድም።');
+    }
+}
+
+function jumpToUnit(pageNum) {
+    if (pageNum) jumpToSpecificPage(pageNum);
+}
+
+// Dynamic Download with Watermark
+async function downloadActivePdf() {
+    if (!currentActiveBook) return;
+    const btn = document.getElementById('btn-download');
+    btn.textContent = '⏱ ዝግጁ እየሆነ ነው...';
+    btn.disabled = true;
+
+    try {
+        const response = await fetch(currentActiveBook.file);
+        if (!response.ok) throw new Error(`PDF request failed: ${response.status}`);
+        const bytes = await response.arrayBuffer();
+        const pdfDoc = await PDFLib.PDFDocument.load(bytes);
+        const font = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+        const text = 'www.geezlibrary.com';
+
+        pdfDoc.getPages().forEach(page => {
+            const { width } = page.getSize();
+            page.drawText(text, {
+                x: (width / 2) - (font.widthOfTextAtSize(text, 12) / 2),
+                y: 15,
+                size: 12,
+                font: font,
+                color: PDFLib.rgb(0.5, 0.5, 0.5),
+                opacity: 0.75
+            });
+        });
+
+        const pdfBytes = await pdfDoc.save();
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = currentActiveBook.file;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    } catch (err) {
+        alert('PDF ማውረድ አልተቻለም።');
+    } finally {
+        btn.textContent = '⬇ PDF አውርድ';
+        btn.disabled = false;
+    }
+}
+
+// Initial Load
+renderCatalog(books);
+</script>
+</body>
+</html>

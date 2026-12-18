@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>መጽሐፈ ግሥ - Geez Library</title>
+    <!-- PDF.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <!-- pdf-lib for Watermark -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background: #f0f0f0;
+            font-family: sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 16px 0 24px;
+            position: sticky;
+            top: 0;
+            background: white;
+            padding: 10px 0;
+            z-index: 10;
+            border-bottom: 1px solid #eee;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 18px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            transition: background 0.2s ease, transform 0.1s ease;
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .btn-view {
+            background: #e9eef2;
+            color: #333;
+        }
+        .btn-view.active {
+            background: #007acc;
+            color: white;
+        }
+        .btn-action {
+            background: #007acc;
+            color: white;
+        }
+        .btn-action:hover {
+            background: #005f99;
+        }
+        .btn-download {
+            background: #2e9e4f;
+            color: white;
+        }
+        .btn-download:hover {
+            background: #257f3f;
+        }
+
+        /* Page Search Input Styling */
+        .page-search-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #f9f9f9;
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        .page-search-box input {
+            width: 60px;
+            padding: 6px;
+            border: 1px solid #aaa;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        #pages {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            transition: all 0.35s ease;
+        }
+
+        #pages.mode-double {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 16px;
+            align-items: start;
+        }
+
+        .page {
+            text-align: center;
+            transition: all 0.35s ease;
+        }
+        #pages.mode-single .page {
+            width: 100%;
+            max-width: 720px;
+        }
+
+        .page canvas {
+            max-width: 100%;
+            height: auto !important;
+            border: 1px solid #ccc;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: block;
+            margin: 0 auto;
+        }
+        .page-number {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .bottom-nav {
+            text-align: center;
+            margin: 30px 0 10px;
+        }
+
+        @media (max-width: 640px) {
+            #pages.mode-double {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="top">
+    <h1>መጽሐፈ ግሥ</h1>
+
+    <!-- Sticky Top Navigation Controls -->
+    <div class="controls">
+        <!-- 1. Go to Bottom Button -->
+        <button class="btn btn-action" onclick="scrollToBottom()">⬇ ወደ ታች ሂድ</button>
+
+        <!-- 2. Middle Page Jump Input Area -->
+        <div class="page-search-box">
+            <input type="number" id="page-number-input" min="1" placeholder="ገጽ #">
+            <button class="btn btn-action" onclick="jumpToPage()">🔍 ሒድ</button>
+        </div>
+
+        <!-- 3. Layout Controls -->
+        <button class="btn btn-view active" id="btn-single" onclick="setMode('single')">⬇ አንድ በአንድ</button>
+        <button class="btn btn-view" id="btn-double" onclick="setMode('double')">⬛⬛ ሁለት ገጽ</button>
+        
+        <!-- 4. Download Button -->
+        <button class="btn btn-download" id="btn-download" onclick="downloadWithWatermark()">⬇ PDF አውርድ</button>
+    </div>
+
+    <!-- PDF Pages Container -->
+    <div id="pages" class="mode-single"></div>
+
+    <!-- Bottom Navigation Controls -->
+    <div class="bottom-nav">
+        <!-- Go to Top Button placed at the very end -->
+        <button class="btn btn-action" onclick="scrollToTop()">⬆ ወደ ላይ ሂድ (Top)</button>
+    </div>
+</div>
+
+<script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    const pdfUrl = 'metsihafegisi.pdf';
+    const container = document.getElementById('pages');
+
+    // Load PDF
+    pdfjsLib.getDocument(pdfUrl).promise.then(pdf => {
+        const totalPages = pdf.numPages;
+        document.getElementById('page-number-input').max = totalPages;
+
+        for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+            const pageDiv = document.createElement('div');
+            pageDiv.className = 'page';
+            pageDiv.id = `page-${pageNum}`;
+
+            const canvas = document.createElement('canvas');
+            const number = document.createElement('div');
+            number.className = 'page-number';
+            number.textContent = `ገጽ ${pageNum}`;
+
+            pageDiv.appendChild(canvas);
+            pageDiv.appendChild(number);
+            container.appendChild(pageDiv);
+
+            pdf.getPage(pageNum).then(page => {
+                const viewport = page.getViewport({ scale: 1.5 });
+                const context = canvas.getContext('2d');
+                canvas.height = viewport.height;
+                canvas.width = viewport.width;
+
+                page.render({
+                    canvasContext: context,
+                    viewport: viewport
+                });
+            });
+        }
+    }).catch(error => {
+        console.error("PDF loading error: ", error);
+    });
+
+    // Navigation Functions
+    function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scrollToBottom() {
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    function jumpToPage() {
+        const pageNum = document.getElementById('page-number-input').value;
+        const targetPage = document.getElementById(`page-${pageNum}`);
+        if (targetPage) {
+            targetPage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+            alert('የገባው የገጽ ቁጥር አልተገኘም!');
+        }
+    }
+
+    // View Mode Handler
+    function setMode(mode) {
+        container.classList.remove('mode-single', 'mode-double');
+        container.classList.add(mode === 'double' ? 'mode-double' : 'mode-single');
+
+        document.getElementById('btn-single').classList.toggle('active', mode === 'single');
+        document.getElementById('btn-double').classList.toggle('active', mode === 'double');
+
+        localStorage.setItem('metsihafegisi-view-mode', mode);
+    }
+
+    const savedMode = localStorage.getItem('metsihafegisi-view-mode');
+    if (savedMode === 'double') {
+        setMode('double');
+    }
+
+    // Download PDF with Watermark
+    async function downloadWithWatermark() {
+        const downloadBtn = document.getElementById('btn-download');
+        const originalText = downloadBtn.textContent;
+        downloadBtn.textContent = '⏱ ዝግጁ እየሆነ ነው...';
+        downloadBtn.disabled = true;
+
+        try {
+            const existingPdfBytes = await fetch(pdfUrl).then(res => res.arrayBuffer());
+            const pdfDoc = await PDFLib.PDFDocument.load(existingPdfBytes);
+            const pages = pdfDoc.getPages();
+            const font = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+
+            const watermarkText = 'www.geezlibrary.com';
+            const fontSize = 12;
+
+            pages.forEach(page => {
+                const { width } = page.getSize();
+                const textWidth = font.widthOfTextAtSize(watermarkText, fontSize);
+
+                page.drawText(watermarkText, {
+                    x: (width / 2) - (textWidth / 2),
+                    y: 15,
+                    size: fontSize,
+                    font: font,
+                    color: PDFLib.rgb(0.5, 0.5, 0.5),
+                    opacity: 0.75
+                });
+            });
+
+            const pdfBytes = await pdfDoc.save();
+            const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'metsihafegisi.pdf';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+        } catch (err) {
+            console.error('Watermark generation failed:', err);
+            alert('PDF ማውረድ አልተቻለም። እባክዎ እንደገና ይሞክሩ።');
+        } finally {
+            downloadBtn.textContent = originalText;
+            downloadBtn.disabled = false;
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Background with gradient -->
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a1a;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#2d2d2d;stop-opacity:1" />
+    </linearGradient>
+    
+    <!-- Radial gradient for golden glow -->
+    <radialGradient id="goldGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" style="stop-color:#FFD700;stop-opacity:0.3" />
+      <stop offset="100%" style="stop-color:#FFD700;stop-opacity:0" />
+    </radialGradient>
+  </defs>
+  
+  <!-- Main background -->
+  <rect width="200" height="200" fill="url(#bgGradient)"/>
+  
+  <!-- Decorative Ethiopian Orthodox Cross pattern corners -->
+  <circle cx="200" cy="0" r="40" fill="#1E7B34" opacity="0.2"/>
+  <circle cx="0" cy="200" r="40" fill="#CE1126" opacity="0.2"/>
+  <circle cx="200" cy="200" r="40" fill="#FFD700" opacity="0.2"/>
+  
+  <!-- Central golden glow circle -->
+  <circle cx="100" cy="100" r="90" fill="url(#goldGlow)"/>
+  
+  <!-- Decorative border circle -->
+  <circle cx="100" cy="100" r="90" fill="none" stroke="#FFD700" stroke-width="2" opacity="0.6"/>
+  
+  <!-- Inner decorative circle -->
+  <circle cx="100" cy="100" r="80" fill="none" stroke="#FFD700" stroke-width="1" opacity="0.3"/>
+  
+  <!-- Ethiopian Orthodox cross decoration (top) -->
+  <g transform="translate(100, 30)">
+    <!-- Main cross -->
+    <rect x="-4" y="-12" width="8" height="24" fill="#FFD700" opacity="0.7"/>
+    <rect x="-12" y="-4" width="24" height="8" fill="#FFD700" opacity="0.7"/>
+    <!-- Small decorative squares -->
+    <rect x="-2" y="-14" width="4" height="4" fill="#1E7B34"/>
+    <rect x="-2" y="10" width="4" height="4" fill="#CE1126"/>
+  </g>
+  
+  <!-- Geez Text: ግእዝ with individual colors -->
+  <g font-family="serif" font-size="72" font-weight="bold" text-anchor="middle" dominant-baseline="central" letter-spacing="8">
+    <!-- ግ (Ge) = GREEN -->
+    <text x="50" y="105" fill="#1E7B34" text-anchor="end">ግ</text>
+    
+    <!-- እ (E) = YELLOW -->
+    <text x="100" y="105" fill="#FFD700" text-anchor="middle">እ</text>
+    
+    <!-- ዝ (Zi) = RED -->
+    <text x="150" y="105" fill="#CE1126" text-anchor="start">ዝ</text>
+  </g>
+  
+  <!-- Decorative dots (Ethiopian wisdom symbols) -->
+  <g fill="#FFD700" opacity="0.5">
+    <circle cx="30" cy="60" r="2"/>
+    <circle cx="170" cy="60" r="2"/>
+    <circle cx="30" cy="140" r="2"/>
+    <circle cx="170" cy="140" r="2"/>
+  </g>
+  
+  <!-- Bottom decorative lines (Ethiopian geometric pattern) -->
+  <g stroke="#FFD700" stroke-width="1.5" opacity="0.5">
+    <line x1="50" y1="165" x2="150" y2="165"/>
+    <line x1="55" y1="175" x2="145" y2="175"/>
+  </g>
+  
+  <!-- Bookshelf symbol (three horizontal lines) -->
+  <g stroke="#FFD700" stroke-width="2" opacity="0.4">
+    <line x1="60" y1="30" x2="140" y2="30"/>
+    <line x1="60" y1="170" x2="140" y2="170"/>
+  </g>
+</svg>
