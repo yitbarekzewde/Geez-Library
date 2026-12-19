@@ -6,9 +6,6 @@
     <title>ግዕዝ ቤተ-መጻሕፍት - Geez Library</title>
     <!-- Favicon with Ethiopian colors: ግ(green) እ(yellow) ዝ(red) -->
     <link rel="icon" type="image/svg+xml" href="icon.svg">
-    <!-- PDF.js & pdf-lib CDN Libraries -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
     <link rel="stylesheet" href="style.css">
  
 </head>
@@ -48,34 +45,16 @@
 
         <!-- Controls -->
         <div class="controls">
-            <label class="unit-picker" for="unit-select">
-                <span>ክፍል</span>
-                <select id="unit-select" onchange="jumpToUnit(this.value)">
-                    <option value="">መጽሐፉን በሙሉ</option>
-                </select>
-            </label>
-            <button class="btn-action" onclick="scrollToBottom()">⬇ ወደ ታች</button>
-            <span id="page-counter" aria-live="polite">ገጽ - / -</span>
-            <div class="search-box">
-                <input type="number" id="page-search" min="1" placeholder="ገጽ #" aria-label="የገጽ ቁጥር">
-                <button type="button" class="btn-action" onclick="jumpToPage()">🔍 ሒድ</button>
-            </div>
-            <button class="btn-download" id="btn-download" onclick="downloadActivePdf()">⬇ PDF አውርድ</button>
+            <a class="btn-download" id="btn-download" target="_blank" rel="noopener">↗ PDF በአዲስ መስኮት ክፈት</a>
         </div>
 
-        <!-- Container where pages render -->
+        <!-- Google Drive's viewer streams the public PDF without loading it into this page. -->
         <div id="pages"></div>
-
-        <div class="scroll-top">
-            <button class="btn-action" onclick="scrollToTop()">⬆ ወደ ላይ ሂድ (Top)</button>
-        </div>
     </div>
 </div>
 
 
 <script>
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
 // Central Book Catalog Array
 const books = [
     { 
@@ -158,36 +137,71 @@ const books = [
     { id: 58, title: 'ፍካሬ ኢየሱስ', category: 'literature', author: 'ወንጌል', file: 'folder.pdf/ፍካሬ-ኢየሱስ.pdf' }
 ];
 
+const drivePdfIds = {
+    'didskilya.pdf': '18QoleU1eoIVM6kjX0jNYSGg1Ytn1lJUI',
+    'metsihafegisi.pdf': '12_-0S9QgXfSfXZX3u0xHJiCyN2rQDgi0',
+    'metsihafegitsawe.pdf': '1XfssqKVBEa8j-B71gVLCOu95B8XVbeOE',
+    'ሃይማኖተ-አበው-ምሉዕ.pdf': '1UptvNCmnGWMyiilT0IPt7nnfQHqY20NN',
+    'መዝሙረ-ዳዊት-በምልክት.pdf': '1p0VwZ2bm6pW_vjDvXL72XsBHktW-uaJZ',
+    'መዝሙረ-ዳዊት-ብራና.pdf': '1H7r3qj3drcpPt6v7vNc4rRIA0Xb8HZN0',
+    'መዝሙረ-ዳዊት.pdf': '1D5iXLnTv8snBItZXPfF0q-_o3ift1kR6',
+    'መዝገበ-ታሪክ-ከመስከረም-የካቲት.pdf': '1jYj1EBXkr2hAxRv-hCqTLZH5tpuhPPh3',
+    'መዝገበ-ታሪክ-ከመጋቢት-ጳጉሜን.pdf': '1kVIIskuBxMlWmD4oaPWGlE--p3NXvj2L',
+    'መዳልወ-አልባብ.pdf': '1tYfuxF2fhV_igHxAwvkaGRzYA374SbnL',
+    'መድበለ-ቅኔ.pdf': '1Umhuutz9HGOD6y37CJcuY-CuS-jpug14',
+    'መጻሕፍተ-መነኮሳት-1ኛ-ማር-ይስሐቅ.pdf': '1ZKjy4hUd1-2SXa1v8krQvZ4yQJbY5Cv8',
+    'መጻሕፍተ-ሶሎሞን-ወሲራክ.pdf': '1QOjo4y9sLzlFP0zHNY1EbKyHXJYO4Rmu',
+    'መጽሐፈ-ሰዓታት-ገብረ-ሥላሴ-ብርሃኑ.pdf': '1mQz5A5f83K1_rlkFvYJtWtCFqjmWw25D',
+    'መጽሐፈ-ግስ-ወሰዋስው-መርኆ-መጻሕፍት.pdf': '1p8_Q8fFeSppfjovEAPD9UEFpePaX77o0',
+    'መጽሓፈ-ቅዳሴ-ከነምልክቱ.pdf': '1i6i0QbPGqmEIPveKaDgpuLcgFzwDddj5',
+    'መፅሐፈ-ታሪክ.pdf': '12robLdTvGqzfIJDNEq6o7-esWwTlrdFF',
+    'ሥርዓተ-አሥርቆት.pdf': '1YkJbesbhndYcryS2rCILt6UUavyYip8x',
+    'ሰባቱ-ምሥጢራተ-ቤተ-ክርስቲያን.pdf': '1XrTLqxRwuaIKNpa8WCCBsjg9j9YGOITD',
+    'ሰዓታት.pdf': '1iowv256ngeGix6xD6sT0nvQ5a_vOi5vm',
+    'ስንክሳር-1.pdf': '1CXRxVdu5Smr4fayLwyKesyMeMXe3_z0w',
+    'ባህረ-ሐሳብ.pdf': '165tWzy68yhjBIJPicdlxP8ia2s2LHwfI',
+    'ትቤ-አክሱም-መኑ-አንተ.pdf': '1joocZn_FEZiAGgmP-Cz_oOicKnXArVZJ',
+    'ነገረ-መላእክት.pdf': '1-5M94i4TYIcORDYpqvaa0X_ocJq2j76f',
+    'ነገረ-ማርያም-1.pdf': '16WZkSu5dN4K0NRDZqG8Fas7cyI8NbuDG',
+    'ነገረ-ማርያም-2.pdf': '10tiGG3hPNgMgGV-tdyoHunaUwTMW3Wlb',
+    'ነገረ-ክርስቶስ-በኦርቶዶክስ.pdf': '1SbVf6uh6GD74PjT7YwCqWWzyO6nkETa',
+    'አምስቱ-አእማደ-ምስጢራት-1.pdf': '1dc_jZMK2P6V6KOoROQNnf_0QLwy0VYkf',
+    'ወረብ.pdf': '1AnFOJWNXYDtgwwrrOQfhsO_EfjxUK0Tn',
+    'ወንጌል-አንድምታ.pdf': '1q6v5Qulj4gHVEEmtmZufrbKttp1obDzU',
+    'ውዳሴ-ማርያም-ብራና.pdf': '1WobFdz_nSuOZsEoHVhwLhNogyMyEn7AU',
+    'ውዳሴ-አምላክ.pdf': '1rtx4rZq7ZoEFexlWuBvE0lNipOtF1wUa',
+    'ዘፍጥረት-አንድምታ-pdf.pdf': '1a0sTOzRZJoMfbPo1yB0kefTH9tBfjMyM',
+    'ዝክረ-ቃል.pdf': '1sEFlWHCRpIu6mMWe0Tz_IU6VexH0uGKG',
+    'የሥርዓት-መጻሕፍት.pdf': '1YKdWuoBd1DLJe3bjhF-YB6qUrR9JcX2Z',
+    'የሳጥናኤል-ጎል-ኢትዮጵያ-2.pdf': '1fIA0DxP0pSWUsZi5R8d4WsX86xOR-Qkd',
+    'የሳጥናኤል-ጎል-ኢትዮጵያ-ቁ-2.pdf': '1xqkbamMqaGuwoVBZw-wPSoNMaOe7bMlt',
+    'የሳጥናኤል-ጎል-ኢትዮጵያ-ቁጥር-2.pdf.pdf': '10AGfGOK5YRV_EhoSvhEtVS8tivXOOSCK',
+    'የሳጥናኤል-ጎል-ኢትዮጵያ-ቁጥር-3.pdf.pdf': '1mliqvDFcCDAMVQQ-9p2aH3gNNyAgvylC',
+    'የሳጥናኤል-ጎል-ኢትዮጵያ.pdf': '1ab3vCnswEPWK4vYfwJbFn0V29n4YeztR',
+    'የቤተክርስቲያን_ታሪክ.pdf': '1Hpzv96NJ9UHUJzKmDcQZI8BYiiVDsjjw',
+    'የታረመ-መልክዐ-ጉባኤ.pdf': '1iMUnDSdhv-XpqsjyEE53jEEJTiaufFZn',
+    'የኢትዮጵያ-ታሪክ.pdf': '1kffrxusCJEix2TBywnlyB9klcLYTZS9t',
+    'የዮሐንስ-ወንጌል-አንድምታ.pdf': '1_GH5KKc4yifOhme3Sevc9D3HBHahKJRE',
+    'ድርሳነ-ዑራኤል.pdf': '14x522eJyodNPlEM9mbqkb0C_GxQ4n87D',
+    'ገድለ-ሃዋርያት.pdf': '150EDkp9yHqNce7sJEciSbRST27_lZR9Y',
+    'ገድለ-ሊቀ-ሰማዕት-ቅዱስ-መርቆሬዎስ.pdf': '10SAhQd_VvL_bjtbpyivstgjUhGhWOTt4',
+    'ገድለ-ሐዋርያት-ካልዕ.pdf': '1WGJGH9SFbC87EONNWUMCKL29KsA5L7Dk',
+    'ገድለ-ሰማዕት-ቅዱስ-ፊቅጦር-11.pdf': '13a8iZ-UxMRNAZ-srpZPrv89L3HNWSMAB',
+    'ገድለ-አቡነ-አቢብ-1.pdf': '1bAWUfuFvES4rky94nEgQGcmXB_xW3JMv',
+    'ገድለ-አባ-ጊዮርጊስ-ዘጋስጫ.pdf': '14wCXBYirspHu4AS28yDUxTUDfZXexxtO',
+    'ገድለ-ኣባ-ገሪማ.pdf': '1NMpy-rHcJliZHAFRbeQjXaj2E4opY_xc',
+    'ጉባኤ-ቁስጥንጥንያ-2.pdf': '1awRusgAndKUBIULQBRdqpl7PVOCmqXG_',
+    'ግዕዝ-መዝገበ-ቃላት.pdf': '15TA3CIU9GUsIlW4gB4yV112wxIgD0QNe',
+    'ፍቅር-እስከ-መቃብር.pdf': '17LaJ_7euLdGFBlWDuDB3GIYaQ5WHhj9F',
+    'ፍካሬ-ኢየሱስ-ወትንቢተ-ሣቤላ.pdf': '1V2WYpCFcyZGFE8bIpZk6WpTRnRNqr8NV',
+    'ፍካሬ-ኢየሱስ.pdf': '1OSOGBpKhBFcBhCSF1XsKdk0v5qV13izU'
+};
+
 let currentActiveBook = null;
 let activeCategory = 'all';
 const readerModal = document.getElementById('reader-modal');
 const readerControls = document.querySelector('.controls');
 let lastReaderScrollTop = 0;
-const thumbnailObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        thumbnailObserver.unobserve(entry.target);
-
-        const canvas = entry.target;
-        const title = canvas.dataset.bookTitle;
-        pdfjsLib.getDocument(canvas.dataset.pdfFile).promise.then(pdf => {
-            return pdf.getPage(1);
-        }).then(page => {
-            const context = canvas.getContext('2d');
-            const viewport = page.getViewport({ scale: 0.5 });
-
-            canvas.height = viewport.height;
-            canvas.width = viewport.width;
-
-            return page.render({ canvasContext: context, viewport: viewport }).promise;
-        }).catch(error => {
-            console.error(`Failed to load thumbnail for ${title}:`, error);
-        });
-    });
-}, { rootMargin: '200px' });
-let pageObserver = null;
-let pageCounterObserver = null;
-const visiblePageRatios = new Map();
 
 function showReaderControls() {
     readerControls.classList.remove('controls-hidden');
@@ -213,14 +227,8 @@ document.addEventListener('keydown', event => {
     }
 });
 
-document.getElementById('page-search').addEventListener('keydown', event => {
-    if (event.key === 'Enter') jumpToPage();
-});
-
-// Updated Render Catalog to generate real cover thumbnails from the first page of each PDF
 function renderCatalog(items) {
     const grid = document.getElementById('book-grid');
-    thumbnailObserver.disconnect();
     grid.innerHTML = '';
 
     items.forEach(book => {
@@ -229,7 +237,7 @@ function renderCatalog(items) {
 
         card.innerHTML = `
             <div class="book-cover">
-                <canvas class="cover-canvas"></canvas>
+                <span class="cover-title">${book.title}</span>
             </div>
             <div class="book-details">
                 <div>
@@ -242,10 +250,6 @@ function renderCatalog(items) {
             </div>
         `;
         grid.appendChild(card);
-        const canvas = card.querySelector('canvas');
-        canvas.dataset.pdfFile = book.file;
-        canvas.dataset.bookTitle = book.title;
-        thumbnailObserver.observe(canvas);
     });
 }
 
@@ -267,13 +271,10 @@ function filterBooks() {
     renderCatalog(filtered);
 }
 
-// Open & Load Reader Modal
 function openReader(fileUrl, title) {
-    if (pageObserver) pageObserver.disconnect();
-    if (pageCounterObserver) pageCounterObserver.disconnect();
-    visiblePageRatios.clear();
-    document.getElementById('page-counter').textContent = 'ገጽ - / -';
     currentActiveBook = books.find(book => book.file === fileUrl) || { file: fileUrl, title: title, units: [] };
+    const fileName = currentActiveBook.file.split('/').pop();
+    const fileId = drivePdfIds[fileName];
     document.getElementById('current-book-title').textContent = title;
     readerModal.style.display = 'block';
     readerModal.scrollTop = 0;
@@ -281,177 +282,32 @@ function openReader(fileUrl, title) {
     showReaderControls();
     document.body.style.overflow = 'hidden';
 
-    const unitSelect = document.getElementById('unit-select');
-    unitSelect.innerHTML = '<option value="">መጽሐፉን በሙሉ</option>';
-    (currentActiveBook.units || []).forEach(unit => {
-        const option = document.createElement('option');
-        option.value = unit.page;
-        option.textContent = `${unit.name} (ገጽ ${unit.page})`;
-        unitSelect.appendChild(option);
-    });
-
     const container = document.getElementById('pages');
     container.innerHTML = '';
+    if (!fileId) {
+        console.error(`No Google Drive file ID is configured for ${fileName}.`);
+        container.textContent = 'ይቅርታ፤ መጽሐፉ ሊከፈት አልተቻለም።';
+        return;
+    }
 
-    pdfjsLib.getDocument(fileUrl).promise.then(async pdf => {
-        document.getElementById('page-search').max = pdf.numPages;
-        const pageCounter = document.getElementById('page-counter');
-        pageCounter.textContent = `ገጽ 1 / ${pdf.numPages}`;
-        const firstPage = await pdf.getPage(1);
-        const placeholderViewport = firstPage.getViewport({ scale: 1.2 });
-        pageCounterObserver = new IntersectionObserver(entries => {
-            entries.forEach(entry => {
-                const pageNum = Number(entry.target.dataset.pageNumber);
-                if (entry.isIntersecting) visiblePageRatios.set(pageNum, entry.intersectionRatio);
-                else visiblePageRatios.delete(pageNum);
-            });
+    const previewUrl = `https://drive.google.com/file/d/${fileId}/preview`;
+    const viewer = document.createElement('iframe');
+    viewer.className = 'drive-pdf-viewer';
+    viewer.title = title;
+    viewer.src = previewUrl;
+    viewer.allow = 'autoplay';
+    viewer.loading = 'eager';
+    container.appendChild(viewer);
 
-            if (visiblePageRatios.size) {
-                const currentPage = Array.from(visiblePageRatios.entries())
-                    .sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
-                pageCounter.textContent = `ገጽ ${currentPage} / ${pdf.numPages}`;
-            }
-        }, { root: readerModal, threshold: [0, 0.25, 0.5, 0.75, 1] });
-        const observer = new IntersectionObserver(entries => {
-            entries.forEach(entry => {
-                if (!entry.isIntersecting) return;
-                const pageDiv = entry.target;
-                observer.unobserve(pageDiv);
-                if (!readerModal.contains(pageDiv) || readerModal.style.display !== 'block') return;
-                const pageNum = Number(pageDiv.dataset.pageNumber);
-                const pagePromise = pageNum === 1 ? Promise.resolve(firstPage) : pdf.getPage(pageNum);
-
-                pagePromise.then(page => {
-                    const viewport = page.getViewport({ scale: 1.2 });
-                    const canvas = pageDiv.querySelector('canvas');
-                    const context = canvas.getContext('2d');
-
-                    pageDiv.style.width = `${viewport.width}px`;
-                    pageDiv.style.height = `${viewport.height}px`;
-                    pageDiv.style.background = 'transparent';
-                    canvas.width = viewport.width;
-                    canvas.height = viewport.height;
-                    canvas.style.visibility = 'visible';
-
-                    return page.render({ canvasContext: context, viewport: viewport }).promise;
-                }).catch(error => {
-                    console.error(`Failed to render page ${pageNum}:`, error);
-                    pageDiv.textContent = `Failed to load page ${pageNum}.`;
-                });
-            });
-        }, { root: readerModal, rootMargin: '1000px 0px' });
-        pageObserver = observer;
-
-        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-            const pageDiv = document.createElement('div');
-            pageDiv.className = 'page';
-            pageDiv.id = `page-${pageNum}`;
-            pageDiv.dataset.pageNumber = pageNum;
-            pageDiv.style.width = `${placeholderViewport.width}px`;
-            pageDiv.style.height = `${placeholderViewport.height}px`;
-            pageDiv.style.background = '#f1f5f9';
-
-            const canvas = document.createElement('canvas');
-            canvas.style.visibility = 'hidden';
-            pageDiv.appendChild(canvas);
-            container.appendChild(pageDiv);
-            pageObserver.observe(pageDiv);
-            pageCounterObserver.observe(pageDiv);
-        }
-    }).catch(error => {
-        console.error('Failed to open PDF:', error);
-        container.innerHTML = '<p role="alert">ይቅርታ፤ መጽሐፉ ሊከፈት አልተቻለም።</p>';
-    });
+    const openLink = document.getElementById('btn-download');
+    openLink.href = `https://drive.google.com/file/d/${fileId}/view?usp=drive_web`;
 }
 
 function closeReader() {
-    if (pageObserver) {
-        pageObserver.disconnect();
-        pageObserver = null;
-    }
-    if (pageCounterObserver) {
-        pageCounterObserver.disconnect();
-        pageCounterObserver = null;
-    }
-    visiblePageRatios.clear();
+    document.getElementById('pages').innerHTML = '';
     readerModal.style.display = 'none';
     showReaderControls();
     document.body.style.overflow = 'auto';
-}
-
-// Navigation Helper Functions
-function scrollToTop() {
-    document.getElementById('reader-modal').scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function scrollToBottom() {
-    const modal = document.getElementById('reader-modal');
-    modal.scrollTo({ top: modal.scrollHeight, behavior: 'smooth' });
-}
-
-function jumpToPage() {
-    const num = document.getElementById('page-search').value;
-    jumpToSpecificPage(num);
-}
-
-function jumpToSpecificPage(pageNum) {
-    const parsedPage = Number.parseInt(pageNum, 10);
-    const target = Number.isInteger(parsedPage)
-        ? document.getElementById(`page-${parsedPage}`)
-        : null;
-    if (target) {
-        target.scrollIntoView({ behavior: 'smooth' });
-    } else {
-        alert('የገጽ ቁጥሩ ከመጽሐፉ ገጾች ጋር አይዛመድም።');
-    }
-}
-
-function jumpToUnit(pageNum) {
-    if (pageNum) jumpToSpecificPage(pageNum);
-}
-
-// Dynamic Download with Watermark
-async function downloadActivePdf() {
-    if (!currentActiveBook) return;
-    const btn = document.getElementById('btn-download');
-    btn.textContent = '⏱ ዝግጁ እየሆነ ነው...';
-    btn.disabled = true;
-
-    try {
-        const response = await fetch(currentActiveBook.file);
-        if (!response.ok) throw new Error(`PDF request failed: ${response.status}`);
-        const bytes = await response.arrayBuffer();
-        const pdfDoc = await PDFLib.PDFDocument.load(bytes);
-        const font = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
-        const text = 'www.geezlibrary.com';
-
-        pdfDoc.getPages().forEach(page => {
-            const { width } = page.getSize();
-            page.drawText(text, {
-                x: (width / 2) - (font.widthOfTextAtSize(text, 12) / 2),
-                y: 15,
-                size: 12,
-                font: font,
-                color: PDFLib.rgb(0.5, 0.5, 0.5),
-                opacity: 0.75
-            });
-        });
-
-        const pdfBytes = await pdfDoc.save();
-        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = currentActiveBook.file;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-    } catch (err) {
-        alert('PDF ማውረድ አልተቻለም።');
-    } finally {
-        btn.textContent = '⬇ PDF አውርድ';
-        btn.disabled = false;
-    }
 }
 
 // Initial Load
