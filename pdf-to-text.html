@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1120"><title>TexConvert Pro — Advanced PDF to LaTeX</title>
+<style>
+:root{--bg:#0b1120;--panel:#121d30;--panel2:#0d1829;--line:#293952;--text:#edf3ff;--muted:#9aabc2;--purple:#9b8cff;--teal:#54d6c6;--green:#4cdaa5;--amber:#f2c46b;--red:#ff7d8d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% -10%,#2a315f 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1240px;margin:auto;padding:22px 20px 48px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:35px}.brand{display:flex;align-items:center;gap:11px;font-size:19px;font-weight:800}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#a38cff,#4fd8c8);display:grid;place-items:center;color:#11172b;font-weight:900;font-size:20px}.top-pill{border:1px solid #514a89;background:#28234c;color:#c9c0ff;border-radius:99px;padding:5px 11px;font-size:11px;font-weight:700}
+.hero{text-align:center;max-width:800px;margin:0 auto 28px}.eyebrow{color:#a99bff;letter-spacing:1.5px;font-size:11px;font-weight:800}.hero h1{font-size:clamp(32px,5vw,50px);line-height:1.1;letter-spacing:-1.8px;margin:10px 0}.grad{background:linear-gradient(90deg,#b2a4ff,#60dfd0);background-clip:text;color:transparent}.hero p{color:var(--muted);font-size:15px;margin:0}
+.grid{display:grid;grid-template-columns:minmax(0, .95fr) minmax(0,1.05fr);gap:17px;align-items:start}.card{background:linear-gradient(180deg,#162238,#111b2d);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 16px 50px #0002}.card h2{font-size:15px;margin:0}.muted{color:var(--muted)}.small{font-size:12px}.drop{margin-top:15px;border:1.5px dashed #536581;background:#0d192b;border-radius:14px;min-height:175px;display:grid;place-items:center;text-align:center;padding:20px;transition:.2s}.drop.drag{border-color:var(--teal);background:#122b35}.upicon{width:46px;height:46px;border-radius:14px;background:#292650;color:#c1b8ff;display:grid;place-items:center;margin:0 auto 8px;font-size:23px}.btn{border:0;border-radius:10px;padding:10px 14px;font:700 12px inherit;cursor:pointer;transition:.15s}.btn:disabled{opacity:.42;cursor:not-allowed}.primary{background:linear-gradient(100deg,#a18cff,#75a7ff);color:#10152a}.secondary{background:#263650;color:#e9f0ff;border:1px solid #3b506d}.ghost{background:transparent;color:#c2cee0;border:1px solid #3b506d}.btn:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px)}.file{display:none;align-items:center;gap:10px;margin-top:12px;background:#0d192b;border:1px solid var(--line);padding:10px;border-radius:10px}.file.show{display:flex}.fileinfo{min-width:0;flex:1}.fileinfo b{display:block;overflow-wrap:anywhere}.fileinfo span{font-size:11px;color:var(--muted)}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}.option{display:flex;gap:8px;align-items:flex-start;color:#c8d3e5;font-size:12px}.option input{accent-color:#a18cff;margin-top:3px}.field{margin-top:14px}.field label{display:block;color:#bdc9dc;font-size:12px;margin-bottom:6px}.field select,.field input{width:100%;background:#0d192b;color:var(--text);border:1px solid #344760;border-radius:9px;padding:9px 10px;outline:none}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.status{display:none;margin-top:14px;padding:11px;background:#0c1829;border:1px solid var(--line);border-radius:10px}.status.show{display:block}.statusline{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px}.track{height:6px;background:#293951;border-radius:10px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#a18cff,#54d6c6);transition:width .2s}
+.note{margin-top:14px;padding:12px;border:1px solid #5b4c2b;background:#2b261b;color:#e8d6a8;border-radius:10px;font-size:11px}.editorhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.badge{border:1px solid #28645c;background:#173a38;color:#a7ebd9;border-radius:30px;padding:4px 8px;font-size:10px}textarea{width:100%;min-height:470px;margin-top:14px;resize:vertical;background:#091321;border:1px solid #30415c;border-radius:11px;padding:14px;color:#dce8fb;outline:none;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}textarea:focus{border-color:#9b8cff;box-shadow:0 0 0 3px #9b8cff20}.stats{font-size:11px;color:var(--muted);margin-top:10px}.features{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:16px}.feature{padding:13px;background:#111c2e;border:1px solid var(--line);border-radius:12px}.feature strong{display:block;font-size:11px;margin:5px 0}.feature span{color:var(--muted);font-size:10px}.feature i{color:#b5a8ff;font-style:normal;font-size:17px}footer{text-align:center;color:#71829a;font-size:11px;margin-top:27px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.features{grid-template-columns:1fr 1fr}.wrap{padding:17px 13px 35px}textarea{min-height:360px}}@media(max-width:470px){.top-pill{display:none}.card{padding:15px}.options{grid-template-columns:1fr}.features{grid-template-columns:1fr 1fr}.actions .btn{flex:1}}
+</style></head>
+<body><div class="wrap">
+<header><div class="brand"><div class="logo">Tₓ</div>TexConvert Pro</div><span class="top-pill">ADVANCED CONVERSION STUDIO</span></header>
+<section class="hero"><div class="eyebrow">PDF → EDITABLE LATEX</div><h1>Rebuild documents with <span class="grad">better structure.</span></h1><p>Extract text, detect likely headings and tables, and apply equation-friendly LaTeX formatting — locally in your browser.</p></section>
+<main class="grid">
+<section class="card">
+<h2>1. Choose your PDF</h2><p class="muted small">Upload a searchable PDF or a scanned document. Files are processed on this device.</p>
+<div class="drop" id="drop"><div><div class="upicon">⇧</div><b>Drop your PDF here</b><div class="muted small" style="margin:4px 0 12px">PDF files up to 100 MB</div><button class="btn secondary" id="browse">Browse files</button><input id="file" type="file" accept=".pdf,application/pdf" hidden></div></div>
+<div class="file" id="fileline"><span style="font-size:22px">📄</span><div class="fileinfo"><b id="filename"></b><span id="filesize"></span></div><button class="btn ghost" id="remove">Remove</button></div>
+<div class="options">
+<label class="option"><input type="checkbox" id="ocr" checked> OCR scanned pages (English)</label>
+<label class="option"><input type="checkbox" id="tables" checked> Detect and rebuild simple tables</label>
+<label class="option"><input type="checkbox" id="equations" checked> Detect equation-like lines</label>
+<label class="option"><input type="checkbox" id="headings" checked> Infer headings and lists</label>
+<label class="option"><input type="checkbox" id="pagebreak" checked> Preserve page breaks</label>
+<label class="option"><input type="checkbox" id="metadata" checked> Add source metadata comments</label>
+</div>
+<div class="field"><label for="ocrLang">OCR language</label><select id="ocrLang"><option value="eng">English</option><option value="deu">German</option><option value="fra">French</option><option value="spa">Spanish</option><option value="ita">Italian</option><option value="por">Portuguese</option></select></div>
+<div class="actions"><button class="btn primary" id="convert" disabled>Convert to LaTeX →</button><button class="btn ghost" id="reset">Reset</button></div>
+<div class="status" id="status"><div class="statusline"><span id="statusmsg">Starting…</span><span id="percent">0%</span></div><div class="track"><div class="bar" id="bar"></div><div class="muted small" id="hint" style="margin-top:7px"></div></div></div>
+<div class="note"><b>Accuracy matters:</b> table and equation detection use layout and text heuristics, not full document understanding. Complex formulae, multi-column layouts, figures and exact typography require manual review. OCR can make recognition errors.</div>
+</section>
+<section class="card">
+<div class="editorhead"><div><h2>2. Generated LaTeX</h2><div class="muted small">Edit the source before exporting.</div></div><span class="badge" id="state">AWAITING PDF</span></div>
+<textarea id="output" spellcheck="false" placeholder="% Your LaTeX source will appear here…"></textarea>
+<div class="actions"><button class="btn primary" id="download" disabled>↓ Download .tex</button><button class="btn secondary" id="copy" disabled>Copy source</button><button class="btn ghost" id="selectall">Select all</button></div>
+<div class="field"><label for="compiler">PDF compiler</label><select id="compiler"><option value="pdflatex">pdfLaTeX — standard</option><option value="xelatex">XeLaTeX — Unicode and fonts</option><option value="lualatex">LuaLaTeX — advanced fonts</option></select></div>
+<div class="actions"><button class="btn primary" id="compile" disabled>Compile source to PDF ↗</button><button class="btn ghost" id="downloadpdf" disabled>Download compiled PDF</button></div>
+<div class="status" id="compileStatus"><div class="statusline"><span id="compileMsg">Ready to compile</span><span id="compileBadge">ENGINE</span></div><div class="muted small" id="compileDetails">Compilation sends the LaTeX source to the external compiler service.</div></div>
+<div id="previewWrap" style="display:none;margin-top:14px"><div class="editorhead"><b style="font-size:12px">Compiled PDF preview</b><span class="muted small" id="pdfInfo"></span></div><iframe id="pdfPreview" title="Compiled PDF preview" style="width:100%;height:520px;margin-top:9px;border:1px solid #344760;border-radius:10px;background:white"></iframe></div>
+<div class="stats" id="stats">No conversion yet.</div>
+<div class="field" style="margin-top:18px;padding-top:15px;border-top:1px solid var(--line)">
+  <div class="editorhead"><div><h2>3. Text reader</h2><div class="muted small">Listen to the document text using your browser’s voice.</div></div><span class="badge" id="readerState">READY</span></div>
+  <div class="field"><label for="voiceSelect">Reading voice</label><select id="voiceSelect"><option value="">System default voice</option></select></div>
+  <div class="options">
+    <div class="field" style="margin-top:0"><label for="readRate">Reading speed</label><select id="readRate"><option value="0.7">Slow</option><option value="0.9">Gentle</option><option value="1" selected>Normal</option><option value="1.15">Fast</option><option value="1.35">Very fast</option></select></div>
+    <div class="field" style="margin-top:0"><label for="readMode">Read content</label><select id="readMode"><option value="clean">Document text (recommended)</option><option value="source">LaTeX source code</option></select></div>
+  </div>
+  <div class="actions"><button class="btn primary" id="readStart" disabled>▶ Read aloud</button><button class="btn secondary" id="readPause" disabled>Ⅱ Pause</button><button class="btn secondary" id="readResume" disabled>▶ Resume</button><button class="btn ghost" id="readStop" disabled>■ Stop</button></div>
+  <div class="muted small" id="readerMessage" aria-live="polite" style="margin-top:9px">Convert a PDF or paste LaTeX source to enable reading.</div>
+</div>
+</section></main>
+<section class="features">
+<div class="feature"><i>▤</i><strong>Text extraction</strong><span>Reads text and approximate reading order.</span></div>
+<div class="feature"><i>◎</i><strong>OCR fallback</strong><span>Recognizes scanned page images.</span></div>
+<div class="feature"><i>∑</i><strong>Equation-aware</strong><span>Wraps likely formula lines for review.</span></div>
+<div class="feature"><i>▦</i><strong>Table recovery</strong><span>Rebuilds simple aligned text tables.</span></div>
+</section><footer>TexConvert Pro · Client-side processing · No PDF upload to a conversion server</footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);let chosen=null,ready=false,compiledPdfBlob=null,compiledPdfUrl=null;
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+$("browse").onclick=()=>$("file").click();$("file").onchange=e=>setFile(e.target.files[0]);
+["dragenter","dragover"].forEach(t=>$("drop").addEventListener(t,e=>{e.preventDefault();$("drop").classList.add("drag")}));
+["dragleave","drop"].forEach(t=>$("drop").addEventListener(t,e=>{e.preventDefault();$("drop").classList.remove("drag")}));
+$("drop").addEventListener("drop",e=>setFile(e.dataTransfer.files[0]));
+function bytes(n){return n<1024?n+" B":n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB"}
+function setFile(f){if(!f)return;if(!(f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf"))){alert("Choose a PDF file.");return}if(f.size>100*1024*1024){alert("File is larger than 100 MB.");return}chosen=f;$("filename").textContent=f.name;$("filesize").textContent=bytes(f.size);$("fileline").classList.add("show");$("convert").disabled=false;$("output").value="";setReady(false);hideStatus()}
+function removeFile(){chosen=null;$("file").value="";$("fileline").classList.remove("show");$("convert").disabled=true}
+$("remove").onclick=removeFile;$("reset").onclick=()=>{removeFile();$("output").value="";$("stats").textContent="No conversion yet.";setReady(false);hideStatus()};
+function setReady(v){ready=v;$("download").disabled=!v;$("copy").disabled=!v;$("compile").disabled=!v;$("state").textContent=v?"SOURCE READY":"AWAITING PDF";if(!v)clearCompiledPdf()}
+function clearCompiledPdf(){compiledPdfBlob=null;$("downloadpdf").disabled=true;$("previewWrap").style.display="none";if(compiledPdfUrl){URL.revokeObjectURL(compiledPdfUrl);compiledPdfUrl=null}}
+function showCompileStatus(message,details,isError=false){$("compileStatus").classList.add("show");$("compileMsg").textContent=message;$("compileDetails").textContent=details;$("compileMsg").style.color=isError?"#ff9aaa":"#a7ebd9"}
+function hideStatus(){$("status").classList.remove("show")}
+function status(p,msg,hint){$("status").classList.add("show");$("bar").style.width=p+"%";$("percent").textContent=Math.round(p)+"%";$("statusmsg").textContent=msg;$("hint").textContent=hint||""}
+function texEscape(s){return s.replace(/\\/g,"\\textbackslash{}").replace(/([{}#$%&_])/g,"\\$1").replace(/\^/g,"\\textasciicircum{}").replace(/~/g,"\\textasciitilde{}")}
+function norm(s){return(s||"").replace(/\u00a0/g," ").replace(/\r/g,"").replace(/[ \t]+/g," ").trim()}
+function isEquation(s){return s.length<220&&/[=<>±×÷∑∫√≈≠≤≥]/.test(s)&&/[0-9a-zA-Z]/.test(s)}
+function isHeading(s){return s.length>1&&s.length<85&&!/[.!?]$/.test(s)&&(/^(abstract|introduction|background|method(s|ology)?|results|discussion|conclusion|references|acknowledg(e)?ments|appendix|chapter\s+\d+)/i.test(s)||(/^[0-9]+(\.[0-9]+)*\.?\s+[A-Z]/.test(s)&&s.length<75))}
+function isBullet(s){return /^([•●▪◦‣-]|\d+[.)])\s+/.test(s)}
+function groupLines(items){
+ const sorted=items.slice().sort((a,b)=>Math.abs(b.y-a.y)>2?b.y-a.y:a.x-b.x),rows=[];
+ for(const it of sorted){let row=rows.find(r=>Math.abs(r.y-it.y)<3);if(!row){row={y:it.y,items:[]};rows.push(row)}row.items.push(it)}
+ rows.sort((a,b)=>b.y-a.y);
+ return rows.map(r=>{r.items.sort((a,b)=>a.x-b.x);return {text:r.items.map(x=>x.str).join(" ").replace(/\s+/g," ").trim(),items:r.items}});
+}
+function looksLikeTable(rows){
+ if(rows.length<3)return false;
+ let multi=rows.filter(r=>r.items.length>=3).length;
+ let counts=rows.map(r=>r.items.length).filter(n=>n>=2);
+ return multi>=2||counts.length>=3&&Math.max(...counts)-Math.min(...counts)<=2;
+}
+function tableLatex(rows){
+ const cols=Math.min(6,Math.max(...rows.map(r=>r.items.length)));
+ let out=["\\begin{center}","\\begin{tabular}{"+Array(cols).fill("l").join(" | ")+"}","\\hline"];
+ rows.forEach(r=>{let cells=r.items.slice(0,cols).map(x=>texEscape(x.str));while(cells.length<cols)cells.push("");out.push(cells.join(" & ")+" \\\\ \\hline")});
+ out.push("\\end{tabular}","\\end{center}");return out.join("\n");
+}
+function formatPage(page,index){
+ const rows=page.rows;let out=["% ===== Page "+(index+1)+" ====="],i=0;
+ while(i<rows.length){
+  if($("tables").checked&&looksLikeTable(rows.slice(i,i+4))){
+   let end=i;while(end<rows.length&&rows[end].items.length>=2&&end<i+12)end++;
+   if(end-i>=3){out.push("% Automatically detected table — verify columns and cells.",tableLatex(rows.slice(i,end)),"");i=end;continue}
+  }
+  const s=norm(rows[i].text);if(!s){i++;continue}
+  if($("headings").checked&&isHeading(s)){
+   const level=/^chapter/i.test(s)? "\\chapter":"\\section";
+   out.push(level+"{"+texEscape(s.replace(/^\d+(\.\d+)*\.?\s+/,""))+"}","");i++;continue;
+  }
+  if($("equations").checked&&isEquation(s)){
+   out.push("% Equation-like line detected; verify symbols and grouping.","\\begin{equation*}",texEscape(s),"\\end{equation*}","");i++;continue;
+  }
+  if($("headings").checked&&isBullet(s)){
+   const m=s.match(/^([•●▪◦‣-]|\d+[.)])\s+(.*)$/);
+   const env=/^\d/.test(m[1])?"enumerate":"itemize";
+   let group=[m[2]];let j=i+1;
+   while(j<rows.length&&isBullet(norm(rows[j].text))){let mm=norm(rows[j].text).match(/^([•●▪◦‣-]|\d+[.)])\s+(.*)$/);group.push(mm[2]);j++}
+   out.push("\\begin{"+env+"}",...group.map(x=>"\\item "+texEscape(x)),"\\end{"+env+"}","");i=j;continue;
+  }
+  out.push(texEscape(s),"");i++;
+ }
+ return out.join("\n");
+}
+function buildLatex(pages,name){
+ const title=texEscape(name.replace(/\.pdf$/i,"").replace(/[_-]+/g," "));
+ let out=["\\documentclass[11pt,a4paper]{article}","\\usepackage[utf8]{inputenc}","\\usepackage[T1]{fontenc}","\\usepackage{lmodern}","\\usepackage{geometry}","\\geometry{margin=1in}","\\usepackage{amsmath,amssymb,mathtools}","\\usepackage{graphicx}","\\usepackage{booktabs,array,longtable}","\\usepackage{enumitem}","\\usepackage[hidelinks]{hyperref}","\\usepackage{microtype}","\\setlength{\\parskip}{0.6em}","\\setlength{\\parindent}{0pt}","\\title{"+title+"}","\\author{}","\\date{\\today}","","\\begin{document}","\\maketitle",""];
+ if($("metadata").checked)out.push("% Generated by TexConvert Pro.","% Source PDF: "+name.replace(/[\r\n%]/g," "),"% Review reconstructed tables, equations, and reading order.","");
+ pages.forEach((p,i)=>{out.push(formatPage(p,i));if($("pagebreak").checked&&i<pages.length-1)out.push("\\newpage","")});
+ out.push("\\end{document}");return out.join("\n");
+}
+async function ocr(page){
+ if(!window.Tesseract)throw Error("OCR library unavailable. Check internet access.");
+ const vp=page.getViewport({scale:2}),canvas=document.createElement("canvas");canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);
+ await page.render({canvasContext:canvas.getContext("2d"),viewport:vp}).promise;
+ const r=await Tesseract.recognize(canvas,$("ocrLang").value,{logger:m=>{if(m.status==="recognizing text")$("hint").textContent="OCR recognition "+Math.round((m.progress||0)*100)+"%"}});
+ return r.data.text||"";
+}
+$("convert").onclick=async()=>{
+ if(!chosen)return;if(!window.pdfjsLib){alert("PDF library failed to load. Check internet and reload.");return}
+ $("convert").disabled=true;status(2,"Opening PDF","Reading document structure.");
+ try{
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await chosen.arrayBuffer())}).promise,pages=[];let ocrPages=0,tablePages=0,equationLines=0,totalChars=0;
+  for(let n=1;n<=pdf.numPages;n++){
+   status(4+(n-1)/pdf.numPages*88,`Extracting page ${n} of ${pdf.numPages}`,"Analyzing text positions and page layout.");
+   const page=await pdf.getPage(n),content=await page.getTextContent();
+   let items=content.items.filter(x=>x.str&&x.str.trim()).map(x=>({str:x.str,x:x.transform?.[4]||0,y:x.transform?.[5]||0}));
+   let rows=groupLines(items);
+   let extracted=rows.map(r=>r.text).join("\n");
+   if($("ocr").checked&&norm(extracted).length<35){
+    status(5+(n-1)/pdf.numPages*88,`OCR page ${n} of ${pdf.numPages}`,"Rendering scanned page and recognizing text.");
+    const scan=await ocr(page);if(norm(scan).length>norm(extracted).length){rows=scan.split(/\n/).map((s,j)=>({text:s,items:[{str:s,x:0,y:1000-j}]})).filter(r=>norm(r.text));ocrPages++}
+   }
+   if($("tables").checked&&looksLikeTable(rows))tablePages++;
+   if($("equations").checked)equationLines+=rows.filter(r=>isEquation(norm(r.text))).length;
+   totalChars+=rows.reduce((a,r)=>a+r.text.length,0);pages.push({rows});
+  }
+  status(96,"Generating LaTeX","Applying table, heading, list and equation heuristics.");
+  $("output").value=buildLatex(pages,chosen.name);setReady(true);updateReaderButtons();
+  $("stats").textContent=`${pdf.numPages} pages · ${totalChars.toLocaleString()} extracted characters · ${ocrPages} OCR page(s) · ${tablePages} page(s) with likely tables · ${equationLines} equation-like line(s)`;
+  status(100,"Conversion complete","Review the source carefully. Detected structures are suggestions, not guaranteed reconstructions.");
+ }catch(e){console.error(e);status(0,"Conversion failed",e.message||"Could not process this PDF.");alert("Conversion failed: "+(e.message||"Unknown error")+". Check that the PDF is not password-protected.");}
+ finally{$("convert").disabled=!chosen}
+};
+$("download").onclick=()=>{if(!ready)return;const blob=new Blob([$("output").value],{type:"application/x-tex;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=(chosen?.name||"converted").replace(/\.pdf$/i,"")+".tex";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("output").value);$("copy").textContent="Copied ✓";setTimeout(()=>$("copy").textContent="Copy source",1300)}catch{$("output").select();document.execCommand("copy")}};
+$("selectall").onclick=()=>{$("output").focus();$("output").select()};
+
+// Browser text-to-speech reader. Speech stays on the user's device.
+const speechSupported = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+let speechChunks = [], speechIndex = 0, speechActive = false;
+function cleanLatexForSpeech(source){
+ let s = source.replace(/%.*$/gm," ");
+ s = s.replace(/\\\\(begin|end)\s*\{[^}]*\}/g," ");
+ s = s.replace(/\\\\(section|subsection|subsubsection|chapter|title|author|textbf|textit|emph|item)\s*(\[[^\]]*\])?\s*\{([^}]*)\}/g," $3 ");
+ s = s.replace(/\\\\(newpage|maketitle|today|hline|centering|quad|qquad)/g," ");
+ s = s.replace(/\\\\[a-zA-Z]+\*?/g," ");
+ s = s.replace(/[{}$&#_%]/g," ");
+ s = s.replace(/\\\\textbackslash\{\}/g," backslash ");
+ s = s.replace(/\\\\/g,". ");
+ s = s.replace(/\s+/g," ").trim();
+ return s || source.replace(/\s+/g," ").trim();
+}
+function readerText(){
+ const source=$("output").value.trim();
+ if(!source)return "";
+ return $("readMode").value==="source"?source:cleanLatexForSpeech(source);
+}
+function populateVoices(){
+ if(!speechSupported)return;
+ const selected=$("voiceSelect").value;
+ const voices=speechSynthesis.getVoices();
+ $("voiceSelect").innerHTML='<option value="">System default voice</option>';
+ voices.forEach((v,i)=>{
+  const o=document.createElement("option");o.value=String(i);o.textContent=`${v.name} (${v.lang})`; $("voiceSelect").appendChild(o);
+ });
+ if(selected && voices[Number(selected)])$("voiceSelect").value=selected;
+}
+function setReaderState(label,message){
+ $("readerState").textContent=label;
+ $("readerMessage").textContent=message;
+}
+function updateReaderButtons(){
+ const active=speechActive;
+ $("readStart").disabled=!speechSupported||!readerText()||active;
+ $("readPause").disabled=!active||speechSynthesis.paused;
+ $("readResume").disabled=!active||!speechSynthesis.paused;
+ $("readStop").disabled=!active;
+}
+function speakNext(){
+ if(!speechActive||speechIndex>=speechChunks.length){
+  speechActive=false;setReaderState("DONE","Reading finished.");updateReaderButtons();return;
+ }
+ const utterance=new SpeechSynthesisUtterance(speechChunks[speechIndex]);
+ const voices=speechSynthesis.getVoices(),voiceIndex=$("voiceSelect").value;
+ if(voiceIndex!==""&&voices[Number(voiceIndex)])utterance.voice=voices[Number(voiceIndex)];
+ utterance.rate=Number($("readRate").value)||1;
+ utterance.onend=()=>{speechIndex++;speakNext()};
+ utterance.onerror=(event)=>{
+  if(event.error==="canceled"||event.error==="interrupted")return;
+  speechActive=false;setReaderState("ERROR","Your browser could not play this voice. Try another voice.");updateReaderButtons();
+ };
+ speechSynthesis.speak(utterance);
+ setReaderState("READING",`Reading part ${speechIndex+1} of ${speechChunks.length}.`);
+ updateReaderButtons();
+}
+$("readStart").onclick=()=>{
+ if(!speechSupported){setReaderState("UNAVAILABLE","Text-to-speech is not supported by this browser.");return}
+ speechSynthesis.cancel();
+ const text=readerText();
+ if(!text){setReaderState("EMPTY","There is no text to read yet.");return}
+ // Split into manageable utterances to avoid browser speech-length limits.
+ speechChunks=text.match(/[\s\S]{1,1800}(?:\s|$)/g)||[text];
+ speechIndex=0;speechActive=true;speakNext();
+};
+$("readPause").onclick=()=>{speechSynthesis.pause();setReaderState("PAUSED","Reading paused.");updateReaderButtons()};
+$("readResume").onclick=()=>{speechSynthesis.resume();setReaderState("READING","Reading resumed.");updateReaderButtons()};
+$("readStop").onclick=()=>{speechSynthesis.cancel();speechActive=false;speechChunks=[];speechIndex=0;setReaderState("STOPPED","Reading stopped.");updateReaderButtons()};
+$("output").addEventListener("input",()=>{if(speechActive){speechSynthesis.cancel();speechActive=false;setReaderState("STOPPED","Source changed; reading stopped.");}updateReaderButtons()});
+if(speechSupported){
+ populateVoices();speechSynthesis.onvoiceschanged=populateVoices;
+}else{
+ $("readStart").disabled=true;setReaderState("UNAVAILABLE","This browser does not provide speech synthesis.");
+}
+
+$("output").addEventListener("input",()=>{if(ready){$("stats").textContent="Source edited · download again to save your latest changes.";clearCompiledPdf()}});
+$("compile").onclick=async()=>{
+ if(!$("output").value.trim()){alert("Generate or paste LaTeX source first.");return}
+ const source=$("output").value;
+ if(!/\\begin\{document\}/.test(source)||!/\\end\{document\}/.test(source)){alert("Your source must contain \\begin{document} and \\end{document}.");return}
+ clearCompiledPdf();$("compile").disabled=true;
+ showCompileStatus("Compiling…","Sending source to the LaTeX-On-HTTP service. Please wait.");
+ try{
+  const response=await fetch("https://latex.ytotech.com/builds/sync",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({compiler:$("compiler").value,resources:[{main:true,content:source}],options:{compiler:{halt_on_error:true,shell_escape:false},response:{log_files_on_failure:true}}})
+  });
+  if(!response.ok){
+   let detail=await response.text();
+   try{const j=JSON.parse(detail);detail=j.message||j.error||j.logs||JSON.stringify(j)}catch{}
+   throw new Error((detail||"Compiler returned HTTP "+response.status).slice(0,1800));
+  }
+  const blob=await response.blob();
+  if(blob.type&&!blob.type.includes("pdf")){
+   const detail=await blob.text();throw new Error(detail.slice(0,1800)||"The compiler did not return a PDF.");
+  }
+  if(blob.size<500||blob.type==="application/json")throw new Error("The compiler returned an invalid or empty PDF.");
+  compiledPdfBlob=blob;compiledPdfUrl=URL.createObjectURL(blob);
+  $("pdfPreview").src=compiledPdfUrl;$("previewWrap").style.display="block";$("pdfInfo").textContent=bytes(blob.size);
+  $("downloadpdf").disabled=false;
+  showCompileStatus("Compilation successful","Your PDF is ready. Preview it below or download it.");
+  $("previewWrap").scrollIntoView({behavior:"smooth",block:"nearest"});
+ }catch(e){
+  console.error(e);
+  showCompileStatus("Compilation failed",e.message+" — Check your LaTeX source, internet connection, or compiler availability.",true);
+ }finally{$("compile").disabled=!ready}
+};
+$("downloadpdf").onclick=()=>{
+ if(!compiledPdfBlob)return;
+ const u=URL.createObjectURL(compiledPdfBlob),a=document.createElement("a");
+ a.href=u;a.download=(chosen?.name||"texconvert-output.pdf").replace(/\.pdf$/i,"")+".pdf";
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1200);
+};
+</script></body></html>
