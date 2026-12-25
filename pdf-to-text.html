@@ -164,8 +164,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:27px}
     <section class="card">
       <div class="editorhead">
         <div>
-          <h2>2. Generated LaTeX</h2>
-          <div class="muted small">Auto-saved locally in your browser. Edit before exporting.</div>
+          <h2>2. Output (LaTeX or Clean Text)</h2>
+          <div class="muted small">Pictures output clean plain text; PDFs output LaTeX. Auto-saved locally.</div>
         </div>
         <span class="badge" id="state">AWAITING PDF</span>
       </div>
@@ -547,7 +547,7 @@ async function convertImages(){
     }
     plainText=texts.filter(Boolean).join("\n\n");
     if(!plainText){status(0,"No text found","Try a sharper, well-lit, straight photo and check the OCR language.");return}
-    $("output").value=buildCleanLatex(texts);saveDraft();setReady(true);updateReaderButtons();
+    $("output").value=plainText;saveDraft();setReady(true);updateReaderButtons();
     $("stats").textContent=`${images.length} picture(s) · ${plainText.length.toLocaleString()} recognized characters`;
     status(100,"Conversion complete","Check the text against your pictures; OCR can make mistakes.");
   }catch(e){console.error(e);status(0,"Conversion failed",e.message||"Could not read the pictures.")}
@@ -725,7 +725,7 @@ document.addEventListener("keydown",e=>{
 $("compile").onclick=async()=>{
   const source=$("output").value;
   if(!source.trim()){alert("Generate or paste LaTeX source first.");return}
-  if(!/\\begin\{document\}/.test(source)||!/\\end\{document\}/.test(source)){alert("Your source must contain \\begin{document} and \\end{document}.");return}
+  if(!/\\begin\{document\}/.test(source)||!/\\end\{document\}/.test(source)){alert("This editor currently holds plain text, not a LaTeX document. Click AI assistant → Fix compile errors to wrap it in LaTeX first.");return}
   clearCompiledPdf();$("compile").disabled=true;
   showCompileStatus("Compiling…","Sending source to the LaTeX-On-HTTP service. Please wait.");
   try{
