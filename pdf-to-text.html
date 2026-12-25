@@ -183,6 +183,18 @@ async function recognize(canvas){
  return r.data.text||"";
 }
 const textRows=t=>t.split(/\n/).map((s,j)=>({text:s,items:[{str:s,x:0,y:1000-j}]})).filter(r=>norm(r.text));
+// Pictures: only the recognized text on the page, line by line, with prices aligned right.
+function buildCleanLatex(texts){
+ const page=t=>t.split("\n").map(line=>{
+  const l=norm(line);if(!l)return "\\medskip";
+  const m=l.match(/^(.*?)\s+(?:(\d{1,3})\s+)?((?:R\s?)?\d[\d ,]*[.,]\d{2})$/);
+  if(!m)return texEscape(l)+"\\par";
+  return texEscape(m[1])+"\\hfill\\makebox[3em][r]{"+(m[2]||"")+"}\\makebox[8em][r]{"+texEscape(m[3])+"}\\par";
+ }).join("\n");
+ let font="\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage{lmodern}";
+ if(texts.some(t=>ETHIOPIC.test(t))){font="\\usepackage{fontspec}\n\\setmainfont{FreeSerif.otf}";$("compiler").value="xelatex"}
+ return "\\documentclass[11pt,a4paper]{article}\n"+font+"\n\\usepackage[margin=1in]{geometry}\n\\usepackage{amsmath}\n\\setlength{\\parindent}{0pt}\n\\pagestyle{empty}\n\\begin{document}\n"+texts.map(page).join("\n\\newpage\n")+"\n\\end{document}";
+}
 async function convertImages(){
  $("convert").disabled=true;
  try{
@@ -193,7 +205,7 @@ async function convertImages(){
   }
   plainText=texts.filter(Boolean).join("\n\n");
   if(!plainText){status(0,"No text found","Try a sharper, well-lit, straight photo and check the OCR language.");return}
-  $("output").value=buildLatex(pages,images[0].name);setReady(true);updateReaderButtons();
+  $("output").value=buildCleanLatex(texts);setReady(true);updateReaderButtons();
   $("stats").textContent=`${images.length} picture(s) · ${plainText.length.toLocaleString()} recognized characters`;
   status(100,"Conversion complete","Check the text against your pictures; OCR can make mistakes.");
  }catch(e){console.error(e);status(0,"Conversion failed",e.message||"Could not read the pictures.")}
