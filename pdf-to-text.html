@@ -88,6 +88,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:27px}
   <header>
     <div class="brand"><div class="logo">Tₓ</div>TexConvert Pro</div>
     <div class="head-actions">
+      <a class="btn ghost" href="https://www.receipts.lat/developer-contact.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Developer contact</a>
       <button class="btn ghost" id="themeToggle" title="Toggle light / dark theme">☀ Light</button>
       <span class="top-pill">ADVANCED CONVERSION STUDIO</span>
     </div>
@@ -290,6 +291,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:27px}
       <button class="btn primary ai" id="aiSend">Ask</button>
       <button class="btn ghost" id="aiApply" disabled>Apply to editor</button>
       <button class="btn ghost" id="aiUndo" disabled>Undo apply</button>
+      <a class="btn ghost" id="aiContactDev" href="https://www.receipts.lat/developer-contact.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Contact developer ↗</a>
     </div>
     <div id="aiAnswer" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin-top:12px"></div>
     <div class="muted small" style="margin-top:9px">Asking sends your question and the editor text to the selected AI provider (or <code>/api/ai</code> in Auto mode). Keys stay in memory until you close this page. AI can make mistakes, so review its changes.</div>
@@ -302,7 +304,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;margin-top:27px}
     <div class="feature"><i>▦</i><strong>Table recovery</strong><span>Rebuilds simple aligned text tables.</span></div>
   </section>
 
-  <footer>TexConvert Pro · Client-side processing · Draft auto-saved locally · Compile and AI features send text online</footer>
+  <footer>TexConvert Pro · Client-side processing · Draft auto-saved locally · Compile and AI features send text online · <a href="https://www.receipts.lat/developer-contact.html" target="_blank" rel="noopener noreferrer" style="color:inherit">Developer contact</a></footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -898,7 +900,18 @@ async function askAI(question){
         let why="The server assistant endpoint (/api/ai) is not available on this host.";
         if(res?.status===402){try{why=(await res.json()).error.message}catch{}}
         $("aiProvider").value="anthropic";syncAIProviderUI();$("aiKey").focus();
-        $("aiAnswer").textContent=why+" Switched to Anthropic — enter your API key above and ask again (or pick OpenAI / Gemini / OpenRouter).";
+        $("aiAnswer").innerHTML="";
+        const p1=document.createElement("div");
+        p1.textContent=why+" Switched to Anthropic — enter your API key above and ask again (or pick OpenAI / Gemini / OpenRouter).";
+        const p2=document.createElement("div");
+        p2.style.marginTop="8px";
+        const link=document.createElement("a");
+        link.href="https://www.receipts.lat/developer-contact.html";
+        link.target="_blank";
+        link.rel="noopener noreferrer";
+        link.textContent="Need server access or help? Open receipts.lat/developer-contact.html ↗";
+        p2.appendChild(link);
+        $("aiAnswer").append(p1,p2);
         return;
       }
       const data=await res.json();
@@ -918,7 +931,7 @@ async function askAI(question){
     else aiDoc=text.match(/```latex\s*\n([\s\S]*?\\end\{document\})\s*```/)?.[1]||"";
     if(aiDoc&&$("output").value!==doc){aiDoc="";$("aiAnswer").textContent+="\n\n[The editor changed while waiting. Ask again to apply.]"}
     $("aiApply").disabled=!aiDoc;
-  }catch(e){$("aiAnswer").textContent="AI request failed: "+e.message}
+  }catch(e){$("aiAnswer").innerHTML="";const p1=document.createElement("div");p1.textContent="AI request failed: "+e.message;const p2=document.createElement("div");p2.style.marginTop="8px";const link=document.createElement("a");link.href="https://www.receipts.lat/developer-contact.html";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Developer contact: receipts.lat/developer-contact.html ↗";p2.appendChild(link);$("aiAnswer").append(p1,p2);}
   finally{document.querySelectorAll(".ai").forEach(b=>b.disabled=false);$("aiState").textContent="OPTIONAL"}
 }
 document.querySelectorAll(".ai[data-q]").forEach(b=>b.onclick=()=>askAI(b.dataset.q));
